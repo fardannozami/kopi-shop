@@ -1,0 +1,19 @@
+.env
+/var/
+/backups/
+
+# Data runtime OpenCart
+/src/image/cache/*
+!/src/image/cache/index.html
+/storage/cache/*
+/storage/download/*
+/storage/logs/*
+/storage/modification/*
+/storage/session/*
+/storage/upload/*
+!/storage/*/index.html
+!/storage/session/.htaccess
+
+.idea/
+.vscode/
+.DS_Store

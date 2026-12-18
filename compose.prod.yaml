@@ -1,0 +1,47 @@
+# Dipakai di server. Image dibangun oleh GitHub Actions dan ditarik dari GHCR.
+#   docker compose -f compose.prod.yaml --env-file .env up -d
+name: kopi-shop
+
+# Batasi log container (default Docker tidak terbatas) — maks ~30 MB per service.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  web:
+    image: ${IMAGE:-ghcr.io/OWNER/kopi-shop}:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    logging: *logging
+    env_file: .env
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8090}:80"   # diakses lewat Nginx host (HTTPS)
+    volumes:
+      - data:/var/www/data
+      - images:/var/www/html/image/catalog
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  data:
+  images:
+  dbdata:

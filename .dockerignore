@@ -1,0 +1,16 @@
+.git
+.github
+.env
+.env.*
+var
+backups
+compose*.yaml
+Makefile
+README.md
+src/image/cache/*
+storage/cache/*
+storage/logs/*
+storage/session/*
+storage/modification/*
+storage/download/*
+storage/upload/*
